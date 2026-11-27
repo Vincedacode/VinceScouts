@@ -1,0 +1,1 @@
+export function ChartLegend() { return <div className="flex items-center gap-4 text-[10px] text-muted"><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-blue-500" />Leads found</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm bg-violet-500" />Contacted</span></div> }
