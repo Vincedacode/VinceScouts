@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Activity, Bot, ChevronLeft, ChevronRight, Compass, LayoutDashboard, Settings, Target, Zap } from 'lucide-react'
+import { Activity, Bot, ChevronLeft, ChevronRight, Compass, LayoutDashboard, LogOut, Settings, Target, Zap } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext.jsx'
 
 const navigation = [
   { label: 'Overview', items: [{ label: 'Dashboard', to: '/', icon: LayoutDashboard }, { label: 'Discover', to: '/discover', icon: Compass }, { label: 'Leads', to: '/leads', icon: Target, badge: '12' }] },
@@ -9,6 +10,20 @@ const navigation = [
 
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const [workspaceOpen, setWorkspaceOpen] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+  const { profile, profileError, user, signOut } = useAuth()
+  const displayName = profile?.displayName || user?.displayName || 'VinceScouts user'
+  const email = profile?.email || user?.email || ''
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+
+  const handleSignOut = async () => {
+    setLogoutError('')
+    try {
+      await signOut()
+    } catch {
+      setLogoutError('Could not sign out. Please try again.')
+    }
+  }
   return (
     <>
       {mobileOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)} />}
@@ -29,7 +44,15 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) 
           <div><p className={`mb-2 px-3 text-[9px] font-bold uppercase tracking-[.16em] text-muted ${collapsed ? 'text-center' : ''}`}>{collapsed ? '···' : 'Manage'}</p><NavLink to="/settings" title={collapsed ? 'Settings' : undefined} onClick={() => setMobileOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${collapsed ? 'justify-center' : ''} ${isActive ? 'bg-blue-500/10 text-blue-400' : 'text-muted hover:bg-white/[.035] hover:text-main'}`}><Settings size={17} strokeWidth={1.8} /><span className={collapsed ? 'hidden' : ''}>Settings</span></NavLink></div>
         </nav>
         {!collapsed && <div className="m-3 rounded-xl border border-blue-500/15 bg-gradient-to-br from-blue-500/10 to-indigo-500/5 p-3.5"><div className="mb-2 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/20 text-blue-400"><Zap size={13} fill="currentColor" /></span><span className="text-xs font-semibold text-main">Pro tip</span></div><p className="text-[11px] leading-relaxed text-muted">Businesses without a website are <span className="text-blue-400">3× more likely</span> to need yours.</p><p className="mt-2 text-[9px] text-muted">Sample insight for interface preview.</p></div>}
-        <div className={`border-t border-[var(--line)] p-3 ${collapsed ? 'flex justify-center' : ''}`}><button className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover-surface ${collapsed ? 'justify-center' : ''}`}><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-blue-500 text-[10px] font-bold text-white">JD</div>{!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-main">Jordan Davis</p><p className="text-[10px] text-muted">Sample account</p></div>}</button></div>
+        <div className={`border-t border-[var(--line)] p-3 ${collapsed ? 'flex flex-col items-center gap-2' : ''}`}>
+          <div className={`flex items-center gap-3 rounded-lg p-2 ${collapsed ? 'justify-center' : ''}`}>
+            {profile?.photoURL ? <img src={profile.photoURL} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-blue-500 text-[10px] font-bold text-white">{initials || 'U'}</div>}
+            {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-main">{displayName}</p><p className="truncate text-[10px] text-muted">{email}</p></div>}
+            <button type="button" title="Sign out" aria-label="Sign out" onClick={handleSignOut} className="rounded-md p-2 text-muted transition hover:bg-rose-500/10 hover:text-rose-400"><LogOut size={15} /></button>
+          </div>
+          {logoutError && !collapsed && <p role="alert" className="px-2 text-[10px] text-rose-400">{logoutError}</p>}
+          {profileError && !collapsed && <p role="status" className="px-2 text-[10px] leading-relaxed text-amber-400">{profileError}</p>}
+        </div>
       </aside>
     </>
   )

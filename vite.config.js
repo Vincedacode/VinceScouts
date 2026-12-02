@@ -10,7 +10,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'charts', test: /node_modules[\\/]recharts[\\/]/, priority: 20, minSize: 0, maxSize: 350_000 },
-            { name: 'vendor', test: /node_modules[\\/]/, priority: 10, minSize: 20_000 },
+            { name: 'vendor', test: /node_modules[\\/]/, priority: 10, minSize: 20_000, maxSize: 350_000 },
           ],
         },
       },
